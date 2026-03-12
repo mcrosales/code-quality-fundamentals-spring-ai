@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Calendar; // Sonar: S1128 — unused import
-
 @RestController
 @RequestMapping("/conversations")
 public class ConversationController {

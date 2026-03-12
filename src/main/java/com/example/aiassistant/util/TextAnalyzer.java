@@ -1,14 +1,23 @@
 package com.example.aiassistant.util;
 
-// Sonar: S1118 — utility class should not have a public constructor
+import java.security.SecureRandom;
+
 public class TextAnalyzer {
 
-    // Sonar: S2245 — using pseudorandom number generators (PRNGs) is security-sensitive
-    public static String generateToken() {
-        return String.valueOf(Math.random() * 1000000);
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    private static final int LONG_PROMPT_WORDS = 500;
+    private static final int MEDIUM_PROMPT_WORDS = 200;
+    private static final int SHORT_PROMPT_WORDS = 50;
+    private static final int LONG_PROMPT_CHARS = 1000;
+
+    private TextAnalyzer() {
     }
 
-    // Sonar: S109 — magic numbers
+    public static String generateToken() {
+        return String.valueOf((long) (SECURE_RANDOM.nextDouble() * 1_000_000));
+    }
+
     public static String analyzePrompt(String prompt) {
         if (prompt == null) {
             return "No prompt provided";
@@ -17,48 +26,49 @@ public class TextAnalyzer {
         int wordCount = prompt.split("\\s+").length;
         int charCount = prompt.length();
 
-        if (wordCount > 500) {
+        if (wordCount > LONG_PROMPT_WORDS) {
             return "Long prompt: " + wordCount + " words, " + charCount + " characters. Consider splitting.";
-        } else if (wordCount > 200) {
+        } else if (wordCount > MEDIUM_PROMPT_WORDS) {
             return "Medium prompt: " + wordCount + " words, " + charCount + " characters.";
-        } else if (wordCount > 50) {
+        } else if (wordCount > SHORT_PROMPT_WORDS) {
             return "Short prompt: " + wordCount + " words, " + charCount + " characters.";
         } else {
             return "Very short prompt: " + wordCount + " words, " + charCount + " characters.";
         }
     }
 
-    // Sonar: S3776 — cognitive complexity is too high (deeply nested conditions)
     public static String classifyPrompt(String prompt, String language, boolean isCode, String difficulty) {
-        String category = "";
-        if (prompt != null && !prompt.isEmpty()) {
-            if (isCode) {
-                category = "code-question";
-                if (language.equals("java")) {
-                    category = "java-code-question";
-                    if (difficulty.equals("hard")) {
-                        category = "java-code-question-hard";
-                        if (prompt.length() > 500) {
-                            category = "java-code-question-hard-long";
-                        }
-                    }
-                } else if (language.equals("python")) {
-                    category = "python-code-question";
-                    if (difficulty.equals("hard")) {
-                        category = "python-code-question-hard";
-                    }
-                }
-            } else {
-                category = "general-question";
-                if (difficulty.equals("hard")) {
-                    category = "general-question-hard";
-                    if (prompt.length() > 1000) {
-                        category = "general-question-hard-long";
-                    }
-                }
-            }
+        if (prompt == null || prompt.isEmpty()) {
+            return "";
         }
-        return category;
+        if (isCode) {
+            return classifyCodePrompt(prompt, language, difficulty);
+        }
+        return classifyGeneralPrompt(prompt, difficulty);
+    }
+
+    private static String classifyCodePrompt(String prompt, String language, String difficulty) {
+        if (language.equals("java")) {
+            return classifyJavaPrompt(prompt, difficulty);
+        }
+        if (language.equals("python")) {
+            return difficulty.equals("hard") ? "python-code-question-hard" : "python-code-question";
+        }
+        return "code-question";
+    }
+
+    private static String classifyJavaPrompt(String prompt, String difficulty) {
+        if (!difficulty.equals("hard")) {
+            return "java-code-question";
+        }
+        return prompt.length() > LONG_PROMPT_WORDS ? "java-code-question-hard-long" : "java-code-question-hard";
+    }
+
+    private static String classifyGeneralPrompt(String prompt, String difficulty) {
+        if (!difficulty.equals("hard")) {
+            return "general-question";
+        }
+        return prompt.length() > LONG_PROMPT_CHARS ? "general-question-hard-long" : "general-question-hard";
     }
 
 }

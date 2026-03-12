@@ -2,11 +2,11 @@ package com.example.aiassistant.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ConversationHistory {
 
-    // Sonar: S1104 — public mutable field
-    public String userId;
+    private String userId;
 
     private String sessionId;
     private List<String> messages = new ArrayList<>();
@@ -36,15 +36,17 @@ public class ConversationHistory {
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
 
-    // Sonar: S1206 — "equals" overridden without "hashCode"
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         ConversationHistory other = (ConversationHistory) obj;
-        return sessionId.equals(other.sessionId);
+        return Objects.equals(sessionId, other.sessionId);
     }
 
-    // hashCode() intentionally missing — Sonar will flag this as a Bug
+    @Override
+    public int hashCode() {
+        return Objects.hash(sessionId);
+    }
 
 }

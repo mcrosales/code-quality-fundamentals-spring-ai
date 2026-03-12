@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConversationServiceTest {
@@ -34,6 +35,12 @@ class ConversationServiceTest {
     }
 
     @Test
+    void addMessageDoesNothingForUnknownSession() {
+        conversationService.addMessage("unknown-session", "Hello!");
+        // no exception — null branch is silently logged and returned
+    }
+
+    @Test
     void getConversationReturnsCorrectHistory() {
         ConversationHistory history = conversationService.startConversation("user1");
         ConversationHistory retrieved = conversationService.getConversation(history.getSessionId());
@@ -41,9 +48,13 @@ class ConversationServiceTest {
     }
 
     @Test
+    void getConversationReturnsNullForUnknownSession() {
+        assertNull(conversationService.getConversation("unknown-session"));
+    }
+
+    @Test
     void summarizeConversationReturnsNotFoundForInvalidSession() {
-        String summary = conversationService.summarizeConversation("invalid-session");
-        assertEquals("Conversation not found", summary);
+        assertEquals("Conversation not found", conversationService.summarizeConversation("invalid-session"));
     }
 
     @Test
@@ -54,6 +65,22 @@ class ConversationServiceTest {
         String summary = conversationService.summarizeConversation(history.getSessionId());
         assertTrue(summary.contains("user1"));
         assertTrue(summary.contains("What is Spring?"));
+    }
+
+    @Test
+    void summarizeConversationWithNoMessages() {
+        ConversationHistory history = conversationService.startConversation("user1");
+        String summary = conversationService.summarizeConversation(history.getSessionId());
+        assertTrue(summary.contains("user1"));
+        assertTrue(summary.contains("0"));
+    }
+
+    @Test
+    void getAllConversationsContainsStartedSessions() {
+        ConversationHistory h1 = conversationService.startConversation("user1");
+        ConversationHistory h2 = conversationService.startConversation("user2");
+        assertTrue(conversationService.getAllConversations().containsKey(h1.getSessionId()));
+        assertTrue(conversationService.getAllConversations().containsKey(h2.getSessionId()));
     }
 
 }

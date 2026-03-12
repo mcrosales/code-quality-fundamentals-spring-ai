@@ -23,7 +23,7 @@
 
         <!-- SonarCloud — replace with your own keys -->
         <sonar.organization>mcrosales-projects</sonar.organization>
-        <sonar.projectKey>mcrosales-projects_spring-ai-demo</sonar.projectKey>
+        <sonar.projectKey>mcrosales_code-quality-fundamentals-spring-ai</sonar.projectKey>
     </properties>
 
     <dependencyManagement>

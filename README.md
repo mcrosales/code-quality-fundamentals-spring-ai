@@ -1,3 +1,5 @@
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=mcrosales_code-quality-fundamentals-spring-ai&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=mcrosales_code-quality-fundamentals-spring-ai)
+
 # AI Assistant
 
 A Spring Boot application that integrates with **OpenAI** using **Spring AI**. It exposes a chat tutor and an AI-powered code reviewer, plus a simple conversation history system.
